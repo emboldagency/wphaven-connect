@@ -314,6 +314,12 @@ class CustomAdminLoginProvider
             }
         }
 
+        // WordPress redirects here after the lost password form is sent
+        $checkemail = isset($_GET['checkemail']) ? sanitize_text_field($_GET['checkemail']) : '';
+        if (in_array($checkemail, ['confirm', 'registered'], true)) {
+            return true;
+        }
+
         return false;
     }
 
