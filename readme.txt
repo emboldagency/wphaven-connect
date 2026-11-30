@@ -3,7 +3,7 @@ Contributors: itsjustxan, emboldtyler
 Tags: admin, management
 Requires at least: 6.0
 Tested up to: 6.9.0
-Stable tag: 0.37.0
+Stable tag: 0.37.1
 Requires PHP: 7.4
 
 Provides functionality to connect to the remote maintenance and management platform.
@@ -13,6 +13,9 @@ Provides functionality to connect to the remote maintenance and management platf
 Provides functionality to connect to the remote maintenance and management platform.
 
 == Changelog ==
+
+= 0.37.1 =
+* Fix: with a custom login slug set, the "check your email" page shown after a lost password request no longer redirects to a 404. The reset email was already being sent.
 
 = 0.37.0 =
 * New: attach files to support tickets sent to WP Haven. Attachments add to the list on each pick, oversized or unsendable files are refused with a message instead of being dropped, and an expired session shows a clear message. Support tickets are now limited to users who can edit posts.
