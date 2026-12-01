@@ -3,7 +3,7 @@ Contributors: itsjustxan, emboldtyler
 Tags: admin, management
 Requires at least: 6.0
 Tested up to: 6.9.0
-Stable tag: 0.37.1
+Stable tag: 0.37.2
 Requires PHP: 7.4
 
 Provides functionality to connect to the remote maintenance and management platform.
@@ -13,6 +13,9 @@ Provides functionality to connect to the remote maintenance and management platf
 Provides functionality to connect to the remote maintenance and management platform.
 
 == Changelog ==
+
+= 0.37.2 =
+* Fix: plugins, themes and translations no longer auto-update on git-tracked sites. Enabling automatic minor core updates (0.32.0) also lifted WordPress's git-checkout guard for everything, so any plugin with its auto-update toggle on updated itself on the live site outside git. The guard is now lifted for core only.
 
 = 0.37.1 =
 * Fix: with a custom login slug set, the "check your email" page shown after a lost password request no longer redirects to a 404. The reset email was already being sent.
