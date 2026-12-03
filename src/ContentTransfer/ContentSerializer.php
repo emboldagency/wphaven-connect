@@ -489,9 +489,9 @@ class ContentSerializer
             $out[$k] = self::canonicalize($v);
         }
 
-        if (! array_is_list($out)) {
-            ksort($out);
-        }
+        // ksort() leaves a list as it is, so no array_is_list() check: that is
+        // PHP 8.1+ and WordPress only polyfills it from 6.5.
+        ksort($out);
 
         return $out;
     }
