@@ -127,7 +127,9 @@ class EnvironmentIndicatorAdminBarBadgeProvider
             ],
         ];
 
-        if (Environment::is_inferred()) {
+        if (Environment::is_local_host()) {
+            $args['meta']['title'] = "This is a local Herd site (.test), so it always runs in {$labels[$key]} mode.";
+        } elseif (Environment::is_inferred()) {
             $args['meta']['title'] = "WP_ENVIRONMENT_TYPE is not set. This is the inferred value, but you should set it explicitly in wp_config.php";
         }
 

@@ -3,7 +3,7 @@ Contributors: itsjustxan, emboldtyler
 Tags: admin, management
 Requires at least: 6.0
 Tested up to: 6.9.0
-Stable tag: 0.37.2
+Stable tag: 0.38.0
 Requires PHP: 7.4
 
 Provides functionality to connect to the remote maintenance and management platform.
@@ -13,6 +13,11 @@ Provides functionality to connect to the remote maintenance and management platf
 Provides functionality to connect to the remote maintenance and management platform.
 
 == Changelog ==
+
+= 0.38.0 =
+* New: local Herd sites (home URL ending in `.test`) are always treated as development, even when a wp-config copied from production says `production`. They show the Development badge, block outgoing mail, and keep `/wp-admin` and `wp-login.php` working without the custom login slug.
+* New: the app name is detected from Herd hosts (`<site>.test` and `<branch>.<site>.test`).
+* New: `POST /wphaven-connect/v1/dev-login` gives the WP Haven browser extension one-click WP Login on Herd sites. It only answers requests from this machine (a `.test` home URL, the same host, a loopback address, no proxy headers) that carry the extension's `X-WPHaven-Dev-Login` header. Override with the `wph_dev_login_allowed` filter.
 
 = 0.37.2 =
 * Fix: plugins, themes and translations no longer auto-update on git-tracked sites. Enabling automatic minor core updates (0.32.0) also lifted WordPress's git-checkout guard for everything, so any plugin with its auto-update toggle on updated itself on the live site outside git. The guard is now lifted for core only.

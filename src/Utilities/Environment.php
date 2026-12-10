@@ -33,9 +33,11 @@ class Environment
             return self::$environment;
         }
 
-        $env = self::configured();
+        // A Herd site (*.test) only ever runs on someone's machine, so it is development even when its
+        // wp-config, copied from production, says otherwise. That keeps outgoing mail blocked locally.
+        $env = self::is_local_host() ? null : self::configured();
 
-        // Nothing configured: guess, and remember that we did.
+        // Nothing configured, or overridden above: guess, and remember that we did.
         if ($env === null) {
             $env = self::infer_from_host();
             self::$inferred = true;
@@ -89,7 +91,7 @@ class Environment
             return 'production';
         }
 
-        if ($host === 'localhost' || self::ends_with_any($host, ['.local', '.localhost', '.embold.dev'])) {
+        if ($host === 'localhost' || self::ends_with_any($host, ['.local', '.localhost', '.test', '.embold.dev'])) {
             return 'development';
         }
 
@@ -98,6 +100,15 @@ class Environment
         }
 
         return 'production';
+    }
+
+    /**
+     * Whether the site's home URL is a local Herd host (*.test). The .test TLD is reserved
+     * (RFC 2606) and never resolves publicly, so a live site can't have it.
+     */
+    public static function is_local_host(): bool
+    {
+        return str_ends_with(self::get_host(), '.test');
     }
 
     /**

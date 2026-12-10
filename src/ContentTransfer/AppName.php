@@ -11,6 +11,7 @@ namespace WPHavenConnect\ContentTransfer;
  *   staging     nucamprv.embold.net              -> nucamprv
  *   maintenance nucamprv.wphaven.dev             -> nucamprv
  *   development webapp--nucamprv--xan.embold.dev -> nucamprv
+ *   local       nucamprv.test (Herd)             -> nucamprv
  * Production uses the client's real domain, from which the slug can't be
  * derived, so there it must be set explicitly (constant, manual, or populate).
  */
@@ -70,7 +71,7 @@ class AppName
             return isset($parts[1]) ? self::clean($parts[1]) : '';
         }
 
-        foreach (['.embold.net', '.wphaven.dev'] as $suffix) {
+        foreach (['.embold.net', '.wphaven.dev', '.test'] as $suffix) {
             if (str_ends_with($host, $suffix)) {
                 $label = substr($host, 0, -strlen($suffix));
                 $segments = explode('.', $label);

@@ -2,6 +2,8 @@
 
 namespace WPHavenConnect\Providers;
 
+use WPHavenConnect\Utilities\Environment;
+
 /**
  * Provides functionality to obscure and secure the WordPress admin login URL.
  */
@@ -225,12 +227,13 @@ class CustomAdminLoginProvider
     /**
      * Determine whether login obfuscation should be bypassed for this request.
      *
-     * On internal Embold dev hosts (embold.dev or any subdomain of it)
-     * we leave the default /wp-admin and wp-login.php URLs working so team members
-     * don't have to remember a custom login slug for every site.
+     * On internal Embold dev hosts (embold.dev or any subdomain of it) and local
+     * Herd sites (*.test) we leave the default /wp-admin and wp-login.php URLs
+     * working so team members don't have to remember a custom login slug for
+     * every site.
      *
      * Can be overridden with the WPH_DISABLE_LOGIN_BYPASS constant (set to true
-     * to force obfuscation even on embold.dev), or filtered via
+     * to force obfuscation even on dev hosts), or filtered via
      * 'wph_login_obfuscation_bypassed'.
      */
     private function is_login_obfuscation_bypassed()
@@ -242,7 +245,9 @@ class CustomAdminLoginProvider
             // (e.g. webapp--adhealthpolicylab--xan.embold.dev) — exact suffix only,
             // so lookalikes like embold.dev.evil.com do NOT match.
             $host = strtolower(explode(':', $_SERVER['HTTP_HOST'] ?? '')[0]);
-            $bypassed = (bool) preg_match('/(^|\.)embold\.dev$/', $host);
+            // Herd is judged by the site's own home URL rather than the Host header,
+            // which any client could set to *.test on a catch-all vhost.
+            $bypassed = (bool) preg_match('/(^|\.)embold\.dev$/', $host) || Environment::is_local_host();
         }
 
         return (bool) apply_filters('wph_login_obfuscation_bypassed', $bypassed);

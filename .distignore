@@ -30,6 +30,7 @@ phpstan.neon.dist
 phpunit.xml
 phpunit.xml.dist
 scripts
+AGENTS.md
 CLAUDE.md
 README.md
 tests
