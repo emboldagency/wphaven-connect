@@ -3,6 +3,7 @@
 namespace WPHavenConnect\Providers;
 
 use WP_CLI;
+use WPHavenConnect\Utilities\MagicLogin;
 
 class CommandLineServiceProvider
 {
@@ -21,64 +22,17 @@ class CommandLineServiceProvider
     public function create_user_session($args, $assoc_args)
     {
         $user_login = $args[0];
-        $user = get_user_by('login', $user_login);
+        $user = MagicLogin::user($user_login);
 
-        // If the user does not exist, fetch the first created admin-level user
         if (!$user) {
-            $user_query = new \WP_User_Query([
-                'role' => 'administrator',
-                'orderby' => 'registered',
-                'order' => 'ASC',
-                'number' => 1,
-            ]);
-
-            $users = $user_query->get_results();
-
-            if (!empty($users)) {
-                $user = $users[0];
-                WP_CLI::warning("User $user_login does not exist. Using the first created admin user: " . $user->user_login);
-            } else {
-                WP_CLI::error("User $user_login does not exist, and no admin user could be found.");
-            }
+            WP_CLI::error("User $user_login does not exist, and no admin user could be found.");
         }
 
-        // Generate a unique token (could be a hash, timestamp, etc.)
-        $token = bin2hex(random_bytes(16));
-        update_user_meta($user->ID, '_magic_login_token', $token);
-
-        // Create a custom login URL with the token
-        // Use custom admin login slug if defined, otherwise fall back to wp-admin
-        $login_url = $this->get_login_url_with_magic_token($token);
-
-        WP_CLI::line(json_encode(['login_url' => $login_url]));
-    }
-
-    private function get_login_url_with_magic_token($token)
-    {
-        // Check if custom admin login slug is configured
-        $custom_slug = $this->get_custom_admin_login_slug();
-
-        if (!empty($custom_slug)) {
-            // Use custom login slug
-            $login_url = home_url('/' . trim($custom_slug, '/') . '/');
-        } else {
-            // Fall back to default wp-admin
-            $login_url = admin_url();
+        if ($user->user_login !== $user_login) {
+            WP_CLI::warning("User $user_login does not exist. Using the first created admin user: " . $user->user_login);
         }
 
-        return add_query_arg('magic_login', $token, $login_url);
-    }
-
-    private function get_custom_admin_login_slug()
-    {
-        // Check for constant first
-        if (defined('WPH_ADMIN_LOGIN_SLUG')) {
-            return constant('WPH_ADMIN_LOGIN_SLUG');
-        }
-
-        // Check plugin options
-        $opts = get_option('wphaven_connect_options', []);
-        return !empty($opts['admin_login_slug']) ? $opts['admin_login_slug'] : '';
+        WP_CLI::line(json_encode(['login_url' => MagicLogin::url($user)]));
     }
 
     public function handle_magic_login()

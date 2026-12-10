@@ -29,6 +29,7 @@ class ServiceProvider
         CoreAutoUpdatesProvider::class,
         CustomAdminLoginProvider::class,
         DatabaseTransferServiceProvider::class,
+        DevLoginServiceProvider::class,
         DisableMailServiceProvider::class,
         EnvironmentIndicatorAdminBarBadgeProvider::class,
         HealthServiceProvider::class,
