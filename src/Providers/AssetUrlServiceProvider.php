@@ -3,6 +3,7 @@
 namespace WPHavenConnect\Providers;
 
 use WPHavenConnect\ContentTransfer\MediaUrl;
+use WPHavenConnect\Utilities\Environment;
 
 class AssetUrlServiceProvider
 {
@@ -12,6 +13,52 @@ class AssetUrlServiceProvider
         add_filter('wp_calculate_image_srcset', [$this, 'custom_asset_srcset'], 10, 5);
         add_filter('post_thumbnail_html', [$this, 'custom_post_thumbnail_html'], 10, 5);
         add_action('delete_attachment', [$this, 'prevent_production_asset_deletion']);
+        add_action('init', [$this, 'redirect_missing_upload'], 0);
+    }
+
+    /**
+     * Send a request for an uploads file that isn't here to ASSET_URL. The filters above only see media
+     * WordPress looks up; this covers URLs typed into content and CSS files page builders generate.
+     * Web servers hand requests for missing files to WordPress, so it works on Apache and nginx alike.
+     */
+    public function redirect_missing_upload()
+    {
+        $target = $this->missing_upload_url($_SERVER['REQUEST_METHOD'] ?? '', $_SERVER['REQUEST_URI'] ?? '');
+        if ($target === null) {
+            return;
+        }
+
+        nocache_headers();
+        // Not wp_safe_redirect(): the ASSET_URL host is outside its allowlist
+        wp_redirect($target, 302, 'WPHaven Connect');
+        exit;
+    }
+
+    private function missing_upload_url(string $method, string $request_uri): ?string
+    {
+        if (! in_array($method, ['GET', 'HEAD'], true)) {
+            return null;
+        }
+
+        // Never on production, whatever its ASSET_URL says: a missing file there is simply missing
+        $asset_baseurl = $this->asset_baseurl();
+        if (! $asset_baseurl || Environment::is_production() || MediaUrl::isAssetUrl(home_url('/'))) {
+            return null;
+        }
+
+        $path = strtok($request_uri, '?');
+        $prefix = $this->uploads_path().'/';
+        if (! is_string($path) || $prefix === '/' || strpos($path, $prefix) !== 0) {
+            return null;
+        }
+
+        $relative = substr($path, strlen($prefix));
+        $decoded = rawurldecode($relative);
+        if ($decoded === '' || substr($decoded, -1) === '/' || strpos($decoded, '..') !== false || $this->file_exists_locally($decoded)) {
+            return null;
+        }
+
+        return $asset_baseurl.$prefix.$relative;
     }
 
     public function custom_asset_url($url)
